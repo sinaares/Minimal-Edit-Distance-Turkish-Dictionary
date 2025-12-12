@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -29,7 +30,15 @@ namespace MinimalEditDistanceUI
         public Form1()
         {
             InitializeComponent();
-            lblStatus.Text = "No vocabulary loaded. Please choose a file.";
+            if (File.Exists("C:\\Users\\sinaa\\source\\repos\\MED\\vocabulary_tr.txt"))
+            {
+                LoadVocabulary("C:\\Users\\sinaa\\source\\repos\\MED\\vocabulary_tr.txt");
+                lblStatus.Text = $"Vocabulary loaded: {vocabulary.Count} words. ({Path.GetFileName("vocabulary_tr.txt")})";
+            }
+            else
+            {
+                lblStatus.Text = "No vocabulary loaded. Please choose a file.";
+            }
         }
 
         private void InitializeComponent()
@@ -41,50 +50,52 @@ namespace MinimalEditDistanceUI
             this.lblStatus = new Label();
             this.lblInfo = new Label();
 
-            // Form
+            // === FORM ===
             this.Text = "Minimal Edit Distance - Turkish Vocabulary";
-            this.Width = 700;
-            this.Height = 400;
+            this.Width = 1100;   // bigger window
+            this.Height = 700;   // bigger window
             this.StartPosition = FormStartPosition.CenterScreen;
+            this.Font = new Font("Segoe UI", 12);  // larger font
 
-            // txtInput
-            this.txtInput.Left = 20;
-            this.txtInput.Top = 20;
-            this.txtInput.Width = 300;
+            // === INPUT TEXTBOX ===
+            this.txtInput.Left = 30;
+            this.txtInput.Top = 30;
+            this.txtInput.Width = 450;
+            this.txtInput.Height = 35;
 
-            // btnFind
-            this.btnFind.Left = 340;
-            this.btnFind.Top = 18;
-            this.btnFind.Width = 150;
+            // === FIND BUTTON ===
+            this.btnFind.Left = 500;
+            this.btnFind.Top = 28;
+            this.btnFind.Width = 200;
+            this.btnFind.Height = 40;
             this.btnFind.Text = "Find Suggestions";
             this.btnFind.Click += BtnFind_Click;
 
-            // btnLoadFile
-            this.btnLoadFile.Left = 510;
-            this.btnLoadFile.Top = 18;
-            this.btnLoadFile.Width = 150;
+            // === LOAD FILE BUTTON ===
+            this.btnLoadFile.Left = 720;
+            this.btnLoadFile.Top = 28;
+            this.btnLoadFile.Width = 250;
+            this.btnLoadFile.Height = 40;
             this.btnLoadFile.Text = "Load Vocabulary...";
             this.btnLoadFile.Click += BtnLoadFile_Click;
 
-            // lstSuggestions
-            this.lstSuggestions.Left = 20;
-            this.lstSuggestions.Top = 80;
-            this.lstSuggestions.Width = 640;
-            this.lstSuggestions.Height = 200;
+            // === STATUS LABEL ===
+            this.lblStatus.Left = 30;
+            this.lblStatus.Top = 80;
+            this.lblStatus.Width = 1000;
 
-            // lblStatus
-            this.lblStatus.Left = 20;
-            this.lblStatus.Top = 50;
-            this.lblStatus.Width = 640;
-            this.lblStatus.Text = "Loading vocabulary...";
+            // === SUGGESTION LIST ===
+            this.lstSuggestions.Left = 30;
+            this.lstSuggestions.Top = 120;
+            this.lstSuggestions.Width = 950;
+            this.lstSuggestions.Height = 450;
 
-            // lblInfo
-            this.lblInfo.Left = 20;
-            this.lblInfo.Top = 290;
-            this.lblInfo.Width = 640;
-            this.lblInfo.Text = "";
+            // === INFO LABEL ===
+            this.lblInfo.Left = 30;
+            this.lblInfo.Top = 590;
+            this.lblInfo.Width = 900;
 
-            // Add controls to form
+            // === Add controls ===
             this.Controls.Add(this.txtInput);
             this.Controls.Add(this.btnFind);
             this.Controls.Add(this.btnLoadFile);
@@ -92,6 +103,7 @@ namespace MinimalEditDistanceUI
             this.Controls.Add(this.lblStatus);
             this.Controls.Add(this.lblInfo);
         }
+
 
         // ======================
         //  Load vocabulary file
@@ -102,6 +114,7 @@ namespace MinimalEditDistanceUI
             {
                 ofd.Title = "Select Turkish vocabulary file";
                 ofd.Filter = "Text files (*.txt)|*.txt|All files (*.*)|*.*";
+
 
                 if (ofd.ShowDialog() == DialogResult.OK)
                 {
@@ -176,8 +189,8 @@ namespace MinimalEditDistanceUI
 
             bool exists = vocabulary.Contains(input, StringComparer.CurrentCultureIgnoreCase);
             lblInfo.Text = exists
-                ? $"'{input}' is in the dictionary."
-                : $"'{input}' is NOT in the dictionary. Showing nearest words.";
+                ? $"{input} is in the dictionary."
+                : $"{input} is NOT in the dictionary. Showing nearest words.";
         }
 
         // ========================================
@@ -196,6 +209,8 @@ namespace MinimalEditDistanceUI
                     continue;
 
                 var (distance, _) = FindMinimumEditDistance(inputWord, dictWord);
+                if (distance == 0)
+                    continue;
                 results.Add((dictWord, distance));
             }
 
